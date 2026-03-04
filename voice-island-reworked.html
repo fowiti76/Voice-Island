@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Island - Speak to Lead</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{overflow-x:hidden;min-height:100vh;}
+
+:root{
+  --burgundy:#800000;
+  --navy:#1B2F5E;
+  --gold:#C9A84C;
+  --cream:#FAF6EE;
+  --light-cream:#F0E8D8;
+  --white:#ffffff;
+  --accent-teal:#00b4d8;
+  --accent-coral:#e63946;
+  --accent-mint:#52b788;
+  --dark:#1a1a1a;
+  --r:12px;
+}
+
+body{
+  font-family:'Open Sans',sans-serif;
+  background:linear-gradient(135deg,var(--navy) 0%,#0f1f3f 100%);
+  color:var(--dark);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ========== SCREENS ========== */
+.screen{display:none;min-height:100vh;position:relative;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ========== ANIMATED BACKGROUND ========== */
+.bg-container{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(135deg,var(--navy) 0%,#0f1f3f 40%,#1a3a5e 70%,#2d5a4a 100%);
+  overflow:hidden;
+}
+
+.floating-shape{
+  position:absolute;border-radius:50%;opacity:0.08;
+  animation:float 20s infinite ease-in-out;
+}
+
+.shape-1{width:200px;height:200px;background:var(--gold);top:10%;left:5%;animation-duration:25s;}
+.shape-2{width:150px;height:150px;background:var(--burgundy);bottom:15%;right:10%;animation-duration:30s;animation-delay:2s;}
+.shape-3{width:180px;height:180px;background:var(--accent-teal);top:40%;right:5%;animation-duration:28s;animation-delay:4s;}
+
+@keyframes float{0%,100%{transform:translateY(0) translateX(0);}25%{transform:translateY(-30px) translateX(10px);}50%{transform:translateY(-60px) translateX(-10px);}75%{transform:translateY(-30px) translateX(10px);}}
+
+/* ========== WELCOME SCREEN ========== */
+#screen-welcome{
+  justify-content:center;align-items:center;
+  text-align:center;padding:24px;
+  position:relative;z-index:1;
+}
+
+.welcome-card{
+  background:rgba(255,255,255,0.95);
+  border-radius:28px;
+  padding:48px 40px;
+  max-width:520px;
+  width:100%;
+  box-shadow:0 20px 60px rgba(128,0,0,0.15);
+  position:relative;
+}
+
+.stl-wordmark{
+  font-family:'Playfair Display',serif;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:3px;
+  margin-bottom:24px;
+  display:flex;justify-content:center;gap:6px;
+  align-items:center;
+}
+
+.stl-wordmark .speak{color:var(--burgundy);}
+.stl-wordmark .to{color:var(--gold);}
+.stl-wordmark .lead{color:var(--burgundy);}
+
+.welcome-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(42px,8vw,56px);
+  font-weight:700;
+  color:var(--navy);
+  margin-bottom:8px;
+  line-height:1.2;
+}
+
+.welcome-subtitle{
+  font-family:'Open Sans',sans-serif;
+  font-size:16px;
+  color:var(--gold);
+  font-weight:600;
+  margin-bottom:8px;
+  letter-spacing:1px;
+}
+
+.welcome-description{
+  font-size:15px;
+  color:rgba(27,47,94,0.7);
+  margin-bottom:32px;
+  line-height:1.6;
+}
+
+.welcome-form{
+  margin-bottom:24px;
+}
+
+.form-group{
+  margin-bottom:20px;
+}
+
+.form-label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:var(--navy);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+
+.name-input{
+  width:100%;padding:16px 18px;
+  font-family:'Open Sans',sans-serif;
+  font-size:16px;font-weight:500;
+  background:var(--cream);
+  border:2px solid var(--light-cream);
+  border-radius:12px;
+  color:var(--navy);
+  transition:all 0.3s;
+}
+
+.name-input:focus{
+  outline:none;
+  border-color:var(--gold);
+  background:rgba(201,168,76,0.05);
+  box-shadow:0 0 0 3px rgba(201,168,76,0.1);
+}
+
+.name-input::placeholder{color:rgba(27,47,94,0.4);}
+
+.age-selector{
+  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+}
+
+.age-btn{
+  padding:12px 20px;
+  border-radius:10px;
+  border:2px solid var(--light-cream);
+  background:transparent;
+  color:var(--navy);
+  font-family:'Open Sans',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+
+.age-btn:hover{
+  border-color:var(--gold);
+  background:rgba(201,168,76,0.1);
+}
+
+.age-btn.selected{
+  background:var(--gold);
+  color:var(--white);
+  border-color:var(--gold);
+  transform:scale(1.05);
+}
+
+.start-btn{
+  width:100%;
+  padding:16px;
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--burgundy),#660000);
+  border:none;
+  border-radius:12px;
+  color:var(--white);
+  cursor:pointer;
+  transition:all 0.3s;
+  box-shadow:0 8px 24px rgba(128,0,0,0.25);
+  letter-spacing:1px;
+}
+
+.start-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 32px rgba(128,0,0,0.35);
+}
+
+.start-btn:active{transform:translateY(0);}
+
+/* ========== MAP SCREEN ========== */
+#screen-map{
+  position:relative;z-index:1;
+}
+
+.map-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 28px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.12);
+  position:sticky;top:0;z-index:10;
+}
+
+.header-left{
+  display:flex;align-items:center;gap:16px;
+}
+
+.player-info{
+  display:flex;flex-direction:column;
+  gap:2px;
+}
+
+.player-name-display{
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--gold);
+}
+
+.player-level{
+  font-size:11px;
+  color:rgba(255,255,255,0.6);
+  letter-spacing:0.5px;
+}
+
+.header-center{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  justify-content:center;
+  max-width:280px;
+}
+
+.xp-display{
+  text-align:center;
+}
+
+.xp-label{
+  font-size:10px;
+  color:rgba(255,255,255,0.6);
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+.xp-bar{
+  width:200px;
+  height:10px;
+  border-radius:5px;
+  background:rgba(255,255,255,0.1);
+  overflow:hidden;
+}
+
+.xp-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--gold),#dab94a);
+  border-radius:5px;
+  transition:width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  color:var(--gold);
+  font-weight:700;
+}
+
+.map-content{
+  flex:1;
+  padding:40px 28px;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.map-intro{
+  text-align:center;
+  margin-bottom:48px;
+  max-width:600px;
+}
+
+.map-intro-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(32px,5vw,44px);
+  font-weight:700;
+  color:var(--white);
+  margin-bottom:12px;
+}
+
+.map-intro-text{
+  font-size:15px;
+  color:rgba(255,255,255,0.7);
+  line-height:1.6;
+}
+
+.islands-track{
+  display:flex;
+  flex-direction:column;
+  gap:32px;
+  align-items:center;
+  width:100%;
+  max-width:640px;
+}
+
+.island-node{
+  position:relative;
+  width:100%;
+  max-width:320px;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+.island-node.locked{opacity:0.5;pointer-events:none;}
+
+.island-card{
+  background:rgba(255,255,255,0.06);
+  border:2px solid rgba(201,168,76,0.3);
+  border-radius:16px;
+  padding:24px;
+  text-align:center;
+  transition:all 0.3s;
+  backdrop-filter:blur(8px);
+}
+
+.island-node:not(.locked) .island-card:hover{
+  background:rgba(255,255,255,0.12);
+  border-color:var(--gold);
+  transform:translateY(-4px);
+  box-shadow:0 12px 32px rgba(201,168,76,0.15);
+}
+
+.island-icon{
+  font-size:48px;
+  margin-bottom:12px;
+}
+
+.island-name{
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  font-weight:700;
+  color:var(--gold);
+  margin-bottom:6px;
+}
+
+.island-subtitle{
+  font-size:13px;
+  color:rgba(255,255,255,0.6);
+  margin-bottom:12px;
+  line-height:1.5;
+}
+
+.island-stars{
+  display:flex;
+  justify-content:center;
+  gap:4px;
+  font-size:16px;
+}
+
+.island-stars .star{
+  opacity:0.3;
+  transition:opacity 0.2s;
+}
+
+.island-stars .star.earned{
+  opacity:1;
+}
+
+.connector-line{
+  width:3px;
+  height:20px;
+  background:linear-gradient(180deg,rgba(201,168,76,0.4),rgba(201,168,76,0.1));
+  margin:4px auto;
+}
+
+/* ========== CHALLENGE SCREEN ========== */
+#screen-challenge{
+  justify-content:flex-start;
+  overflow-y:auto;
+  position:relative;z-index:1;
+}
+
+.challenge-header{
+  padding:24px 28px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;top:0;
+  background:rgba(0,0,0,0.2);
+  backdrop-filter:blur(8px);
+  z-index:20;
+}
+
+.challenge-breadcrumb{
+  font-size:12px;
+  color:rgba(255,255,255,0.6);
+  letter-spacing:0.5px;
+  margin-bottom:8px;
+  text-transform:uppercase;
+}
+
+.challenge-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(24px,4vw,32px);
+  font-weight:700;
+  color:var(--white);
+}
+
+.challenge-container{
+  flex:1;
+  padding:40px 28px;
+  display:flex;
+  flex-direction:column;
+  gap:32px;
+  max-width:700px;
+  margin:0 auto;
+  width:100%;
+}
+
+.fidel-intro{
+  background:linear-gradient(135deg,rgba(128,0,0,0.1),rgba(201,168,76,0.1));
+  border-left:4px solid var(--gold);
+  border-radius:12px;
+  padding:24px;
+  backdrop-filter:blur(8px);
+}
+
+.fidel-name{
+  font-family:'Playfair Display',serif;
+  font-size:14px;
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.fidel-text{
+  font-size:15px;
+  color:rgba(255,255,255,0.85);
+  line-height:1.7;
+}
+
+.principle-card{
+  background:var(--light-cream);
+  border-radius:12px;
+  padding:24px;
+  border-left:4px solid var(--burgundy);
+}
+
+.principle-label{
+  font-size:11px;
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.principle-title{
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--burgundy);
+  margin-bottom:12px;
+}
+
+.principle-list{
+  font-size:14px;
+  color:var(--navy);
+  line-height:1.8;
+}
+
+.principle-list li{
+  margin-bottom:8px;
+  margin-left:20px;
+}
+
+.challenge-prompt{
+  background:rgba(201,168,76,0.12);
+  border:2px solid rgba(201,168,76,0.3);
+  border-radius:12px;
+  padding:24px;
+  backdrop-filter:blur(8px);
+}
+
+.prompt-label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.prompt-text{
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--white);
+  line-height:1.7;
+}
+
+.timer-section{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:center;
+}
+
+.timer-circle{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(128,0,0,0.2),rgba(201,168,76,0.2));
+  border:3px solid var(--gold);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Playfair Display',serif;
+  font-size:42px;
+  font-weight:700;
+  color:var(--gold);
+  position:relative;
+  opacity:0;
+  transition:opacity 0.3s;
+}
+
+.timer-circle.active{
+  opacity:1;
+}
+
+.timer-svg{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotateZ(-90deg);
+}
+
+.timer-track{
+  fill:none;
+  stroke:rgba(201,168,76,0.3);
+  stroke-width:3;
+}
+
+.timer-prog{
+  fill:none;
+  stroke:var(--gold);
+  stroke-width:3;
+  stroke-linecap:round;
+  stroke-dasharray:283;
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset 1s linear;
+}
+
+.action-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  width:100%;
+}
+
+.action-btn{
+  padding:16px 24px;
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  font-weight:700;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s;
+  letter-spacing:0.5px;
+}
+
+.btn-ready{
+  background:linear-gradient(135deg,var(--burgundy),#660000);
+  color:var(--white);
+  box-shadow:0 8px 24px rgba(128,0,0,0.25);
+}
+
+.btn-ready:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 32px rgba(128,0,0,0.35);
+}
+
+.btn-skip{
+  background:transparent;
+  color:rgba(255,255,255,0.6);
+  border:2px solid rgba(255,255,255,0.2);
+}
+
+.btn-skip:hover{
+  background:rgba(255,255,255,0.05);
+  border-color:rgba(255,255,255,0.4);
+  color:rgba(255,255,255,0.8);
+}
+
+.btn-done{
+  background:linear-gradient(135deg,var(--accent-mint),#3d9970);
+  color:var(--white);
+  box-shadow:0 8px 24px rgba(82,183,136,0.25);
+}
+
+.btn-done:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 12px 32px rgba(82,183,136,0.35);
+}
+
+.btn-done:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+  transform:none;
+}
+
+/* ========== MIC SECTION ========== */
+.mic-section{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  align-items:center;
+  width:100%;
+}
+
+.mic-button-container{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  width:100%;
+  align-items:center;
+}
+
+.mic-button{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  border:none;
+  cursor:pointer;
+  font-size:48px;
+  transition:all 0.3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 24px rgba(0,0,0,0.2);
+}
+
+.mic-button.idle{
+  background:linear-gradient(135deg,rgba(128,0,0,0.8),rgba(102,0,0,0.8));
+  border:3px solid var(--gold);
+}
+
+.mic-button.idle:hover{
+  transform:scale(1.05);
+  box-shadow:0 12px 32px rgba(128,0,0,0.4);
+}
+
+.mic-button.recording{
+  background:linear-gradient(135deg,var(--accent-coral),#c41e3a);
+  border:3px solid var(--white);
+  animation:micPulse 1s ease-in-out infinite;
+}
+
+@keyframes micPulse{
+  0%,100%{box-shadow:0 8px 24px rgba(230,57,70,0.4),0 0 0 0 rgba(230,57,70,0.4);}
+  50%{box-shadow:0 8px 24px rgba(230,57,70,0.6),0 0 0 20px rgba(230,57,70,0);}
+}
+
+.mic-status{
+  font-size:14px;
+  color:rgba(255,255,255,0.8);
+  text-align:center;
+  min-height:20px;
+}
+
+.timer-display-mic{
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  font-weight:700;
+  color:var(--gold);
+  min-width:80px;
+  text-align:center;
+}
+
+.transcript-container{
+  width:100%;
+  background:rgba(255,255,255,0.08);
+  border:2px solid rgba(201,168,76,0.2);
+  border-radius:12px;
+  padding:16px;
+  min-height:80px;
+  max-height:200px;
+  overflow-y:auto;
+  backdrop-filter:blur(8px);
+}
+
+.transcript-label{
+  font-size:11px;
+  font-weight:700;
+  color:var(--gold);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.transcript-text{
+  font-size:14px;
+  color:rgba(255,255,255,0.8);
+  line-height:1.6;
+  font-style:italic;
+  min-height:60px;
+}
+
+.transcript-empty{
+  color:rgba(255,255,255,0.4);
+  font-style:italic;
+}
+
+.continue-prompt{
+  background:rgba(201,168,76,0.15);
+  border:2px solid rgba(201,168,76,0.3);
+  border-radius:8px;
+  padding:16px;
+  text-align:center;
+  font-size:14px;
+  color:rgba(255,255,255,0.85);
+  margin-top:12px;
+  display:none;
+}
+
+.continue-prompt.show{
+  display:block;
+}
+
+.continue-prompt strong{
+  color:var(--gold);
+}
+
+/* ========== RESULT SCREEN ========== */
+#screen-result{
+  justify-content:center;
+  align-items:center;
+  padding:40px 28px;
+}
+
+.result-card{
+  background:rgba(255,255,255,0.95);
+  border-radius:28px;
+  padding:48px 40px;
+  max-width:540px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(128,0,0,0.15);
+  position:relative;
+  overflow:hidden;
+}
+
+.result-emoji{
+  font-size:80px;
+  margin-bottom:16px;
+  display:block;
+  animation:bounce 0.6s ease-out;
+}
+
+@keyframes bounce{
+  0%{transform:scale(0) translateY(-20px);opacity:0;}
+  50%{transform:scale(1.1);}
+  100%{transform:scale(1) translateY(0);opacity:1;}
+}
+
+.result-title{
+  font-family:'Playfair Display',serif;
+  font-size:32px;
+  font-weight:700;
+  color:var(--burgundy);
+  margin-bottom:8px;
+}
+
+.result-message{
+  font-size:16px;
+  color:rgba(27,47,94,0.7);
+  margin-bottom:24px;
+  line-height:1.6;
+}
+
+.stars-earned{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:24px;
+  font-size:42px;
+}
+
+.star-big{
+  opacity:0.3;
+  transform:scale(0.8);
+  animation:starPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+
+.star-big.lit{
+  animation-delay:0s;
+}
+
+.star-big:nth-child(2).lit{
+  animation-delay:0.15s;
+}
+
+.star-big:nth-child(3).lit{
+  animation-delay:0.3s;
+}
+
+@keyframes starPop{
+  0%{transform:scale(0);opacity:0;}
+  50%{transform:scale(1.2);}
+  100%{transform:scale(1);opacity:1;}
+}
+
+.xp-gained{
+  font-size:18px;
+  font-weight:600;
+  color:var(--gold);
+  margin-bottom:12px;
+}
+
+.affirmation-box{
+  background:var(--light-cream);
+  border-left:4px solid var(--gold);
+  border-radius:8px;
+  padding:16px;
+  margin-bottom:28px;
+  font-size:14px;
+  color:var(--navy);
+  font-style:italic;
+  line-height:1.6;
+}
+
+.feedback-box{
+  background:rgba(128,0,0,0.05);
+  border:1px solid rgba(128,0,0,0.2);
+  border-radius:8px;
+  padding:16px;
+  margin-bottom:28px;
+  font-size:14px;
+  color:var(--navy);
+  line-height:1.7;
+  text-align:left;
+}
+
+.feedback-title{
+  font-weight:700;
+  color:var(--burgundy);
+  margin-bottom:8px;
+}
+
+.result-buttons{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.btn-next{
+  padding:16px 24px;
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  font-weight:700;
+  background:var(--gold);
+  color:var(--white);
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+.btn-next:hover{
+  background:#dab94a;
+  transform:translateY(-2px);
+}
+
+.btn-replay{
+  padding:16px 24px;
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  font-weight:700;
+  background:transparent;
+  color:var(--navy);
+  border:2px solid var(--navy);
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s;
+}
+
+.btn-replay:hover{
+  background:rgba(27,47,94,0.05);
+}
+
+/* ========== CELEBRATE SCREEN ========== */
+#screen-celebrate{
+  justify-content:center;
+  align-items:center;
+  padding:40px 28px;
+  position:relative;z-index:1;
+}
+
+.celebrate-card{
+  background:rgba(255,255,255,0.95);
+  border-radius:28px;
+  padding:48px 40px;
+  max-width:560px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 20px 60px rgba(128,0,0,0.15);
+}
+
+.celebrate-emoji{
+  font-size:100px;
+  margin-bottom:24px;
+  display:block;
+  animation:celebrate 1s ease-out;
+}
+
+@keyframes celebrate{
+  0%{transform:scale(0) rotate(-20deg);opacity:0;}
+  60%{transform:scale(1.15) rotate(10deg);}
+  100%{transform:scale(1) rotate(0);opacity:1;}
+}
+
+.celebrate-title{
+  font-family:'Playfair Display',serif;
+  font-size:42px;
+  font-weight:700;
+  color:var(--burgundy);
+  margin-bottom:16px;
+}
+
+.celebrate-text{
+  font-size:16px;
+  color:rgba(27,47,94,0.7);
+  margin-bottom:32px;
+  line-height:1.7;
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin-bottom:32px;
+}
+
+.stat-box{
+  background:var(--light-cream);
+  border-radius:12px;
+  padding:20px;
+}
+
+.stat-label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--gold);
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+.stat-value{
+  font-family:'Playfair Display',serif;
+  font-size:32px;
+  font-weight:700;
+  color:var(--burgundy);
+}
+
+.certificate-btn{
+  padding:18px 32px;
+  font-family:'Playfair Display',serif;
+  font-size:18px;
+  font-weight:700;
+  background:linear-gradient(135deg,var(--burgundy),#660000);
+  color:var(--white);
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s;
+  width:100%;
+  margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(128,0,0,0.25);
+}
+
+.certificate-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 32px rgba(128,0,0,0.35);
+}
+
+.restart-btn{
+  padding:16px 32px;
+  font-family:'Playfair Display',serif;
+  font-size:16px;
+  font-weight:700;
+  background:transparent;
+  color:var(--navy);
+  border:2px solid var(--navy);
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s;
+  width:100%;
+}
+
+.restart-btn:hover{
+  background:rgba(27,47,94,0.05);
+}
+
+/* ========== FOOTER ========== */
+.footer-section{
+  margin-top:auto;
+  background:var(--dark);
+  color:var(--white);
+  padding:32px 28px;
+  text-align:center;
+  border-top:1px solid rgba(255,255,255,0.08);
+  position:relative;z-index:1;
+  font-size:13px;
+}
+
+.footer-accent-bar{
+  width:100%;height:3px;
+  background:linear-gradient(90deg,var(--burgundy) 0%,var(--gold) 50%,var(--navy) 100%);
+  margin-bottom:24px;
+}
+
+.footer-wordmark{
+  font-family:'Playfair Display',serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:2px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:center;
+  gap:4px;
+  align-items:center;
+}
+
+.footer-wordmark .speak{color:var(--cream);}
+.footer-wordmark .to{color:var(--gold);}
+.footer-wordmark .lead{color:var(--cream);}
+
+.footer-principles{
+  font-size:12px;
+  color:rgba(255,255,255,0.7);
+  line-height:1.8;
+  margin-bottom:16px;
+}
+
+.footer-link{
+  color:var(--gold);
+  text-decoration:none;
+  font-weight:600;
+}
+
+.footer-link:hover{
+  text-decoration:underline;
+}
+
+/* ========== UTILITIES ========== */
+.hidden{display:none !important;}
+
+.float-msg{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  background:var(--burgundy);
+  color:var(--white);
+  padding:20px 32px;
+  border-radius:12px;
+  font-family:'Playfair Display',serif;
+  font-size:20px;
+  font-weight:700;
+  z-index:9999;
+  pointer-events:none;
+  animation:floatFade 1.6s ease-out forwards;
+  box-shadow:0 12px 32px rgba(128,0,0,0.3);
+}
+
+@keyframes floatFade{
+  0%{opacity:0;transform:translate(-50%,-60%);}
+  20%{opacity:1;transform:translate(-50%,-50%);}
+  80%{opacity:1;transform:translate(-50%,-50%);}
+  100%{opacity:0;transform:translate(-50%,-40%);}
+}
+
+#confetti-canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100vw;
+  height:100vh;
+  pointer-events:none;
+  z-index:9998;
+}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:900px){
+  .map-header{flex-direction:column;gap:12px;align-items:flex-start;}
+  .header-center{max-width:100%;}
+  .xp-bar{width:100%;}
+  .header-right{justify-content:flex-start;}
+  .stats-grid{grid-template-columns:1fr;}
+}
+
+@media(max-width:480px){
+  .welcome-card{padding:32px 24px;}
+  .welcome-title{font-size:36px;}
+  .map-content{padding:24px 16px;}
+  .challenge-container{padding:24px 16px;}
+  .result-card{padding:32px 24px;}
+  .celebrate-card{padding:32px 24px;}
+  .footer-section{padding:24px 16px;}
+  .xp-bar{width:120px;}
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-container">
+  <div class="floating-shape shape-1"></div>
+  <div class="floating-shape shape-2"></div>
+  <div class="floating-shape shape-3"></div>
+</div>
+
+<!-- ========== WELCOME SCREEN ========== -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-card">
+    <div class="stl-wordmark">
+      <span class="speak">SPEAK</span>
+      <span class="to">to</span>
+      <span class="lead">LEAD</span>
+    </div>
+    
+    <h1 class="welcome-title">Voice Island</h1>
+    <p class="welcome-subtitle">SPEAKING ADVENTURE</p>
+    <p class="welcome-description">
+      Embark on a journey to discover your voice. Through five islands, you'll unlock the frameworks that make speakers unforgettable. Learn from Fidel. Speak with courage. Lead with clarity.
+    </p>
+
+    <div class="welcome-form">
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input 
+          type="text" 
+          id="playerNameInput" 
+          class="name-input" 
+          placeholder="Enter your name"
+          maxlength="30"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Age</label>
+        <div class="age-selector">
+          <button class="age-btn" onclick="setAge(8)">8-10</button>
+          <button class="age-btn" onclick="setAge(11)">11-13</button>
+          <button class="age-btn" onclick="setAge(14)">14-16</button>
+          <button class="age-btn" onclick="setAge(17)">17+</button>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="startGame()">Begin Your Journey</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAP SCREEN ========== -->
+<div id="screen-map" class="screen">
+  <div class="map-header">
+    <div class="header-left">
+      <div class="player-info">
+        <div class="player-name-display" id="playerNameDisplay">Player</div>
+        <div class="player-level" id="playerLevelDisplay">Level 1</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="xp-display">
+        <div class="xp-label">Experience</div>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="starsDisplay">⭐ 0</span>
+    </div>
+  </div>
+
+  <div class="map-content">
+    <div class="map-intro">
+      <div class="map-intro-title">Your Speaking Journey</div>
+      <div class="map-intro-text">
+        Five islands. Five speaking frameworks. Each one will teach you something essential about how great speakers captivate, convince, and inspire.
+      </div>
+    </div>
+
+    <div class="islands-track" id="islandsTrack">
+      <!-- Islands generated by JS -->
+    </div>
+  </div>
+
+  <div class="footer-section">
+    <div class="footer-accent-bar"></div>
+    <div class="footer-wordmark">
+      <span class="speak">SPEAK</span>
+      <span class="to">to</span>
+      <span class="lead">LEAD</span>
+    </div>
+    <div class="footer-principles">
+      Impact. Influence. Income.<br>
+      <a href="https://speaktolead.com" class="footer-link">speaktolead.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CHALLENGE SCREEN ========== -->
+<div id="screen-challenge" class="screen">
+  <div class="challenge-header">
+    <div class="challenge-breadcrumb" id="challengeBreadcrumb">Island 1 • Challenge 1</div>
+    <h1 class="challenge-title" id="challengeTitle">Challenge Title</h1>
+  </div>
+
+  <div class="challenge-container">
+    <div class="fidel-intro" id="fidelIntro">
+      <div class="fidel-name">Teacher Fidel says</div>
+      <div class="fidel-text" id="fidelText">
+        Intro text here
+      </div>
+    </div>
+
+    <div class="principle-card" id="principleCard">
+      <div class="principle-label">The Framework</div>
+      <div class="principle-title" id="principleTitle">Title</div>
+      <ul class="principle-list" id="principleList">
+        <!-- Items generated by JS -->
+      </ul>
+    </div>
+
+    <div class="challenge-prompt">
+      <div class="prompt-label">Your Challenge</div>
+      <div class="prompt-text" id="promptText">Challenge prompt here</div>
+    </div>
+
+    <div class="timer-section">
+      <div class="timer-circle" id="timerCircle">
+        <span id="timerDisplay">60s</span>
+        <svg class="timer-svg" width="120" height="120" viewBox="0 0 120 120">
+          <circle class="timer-track" cx="60" cy="60" r="45"/>
+          <circle class="timer-prog" id="timerRing" cx="60" cy="60" r="45"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="action-buttons" id="actionButtons">
+      <div class="mic-section">
+        <div class="mic-button-container">
+          <button class="mic-button idle" id="micButton" onclick="toggleMic()">
+            🎤
+          </button>
+          <div class="mic-status" id="micStatus">Press to record</div>
+          <div class="timer-display-mic" id="recordingTimer">0s</div>
+        </div>
+
+        <div class="transcript-container">
+          <div class="transcript-label">Live Transcript</div>
+          <div class="transcript-text" id="transcriptText">
+            <span class="transcript-empty">Recording will appear here...</span>
+          </div>
+        </div>
+
+        <div class="continue-prompt" id="continuePrompt">
+          <strong>Keep going!</strong> You've only been speaking for <span id="promptTimer">0</span>s. 
+          The challenge needs <span id="requiredTime">30</span>s minimum. Stay with it!
+        </div>
+
+        <button class="btn-done" id="micDone" onclick="stopAndComplete()" disabled>
+          ✅ I finished my speech!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-section">
+    <div class="footer-accent-bar"></div>
+    <div class="footer-wordmark">
+      <span class="speak">SPEAK</span>
+      <span class="to">to</span>
+      <span class="lead">LEAD</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== RESULT SCREEN ========== -->
+<div id="screen-result" class="screen">
+  <div class="result-card">
+    <span class="result-emoji" id="resultEmoji">⭐</span>
+    <h1 class="result-title" id="resultTitle">Result Title</h1>
+    <p class="result-message" id="resultMessage">Result message</p>
+
+    <div class="stars-earned" id="starsEarned">
+      <span class="star-big">⭐</span>
+      <span class="star-big">⭐</span>
+      <span class="star-big">⭐</span>
+    </div>
+
+    <div class="xp-gained" id="xpGained">+75 XP earned</div>
+
+    <div class="affirmation-box" id="affirmationText">
+      Affirmation goes here
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div class="feedback-title">What You Did Well</div>
+      <div id="feedbackText">Feedback</div>
+    </div>
+
+    <div class="result-buttons">
+      <button class="btn-next" id="nextChallengeBtn" onclick="nextChallenge()">
+        Next Challenge ➜
+      </button>
+      <button class="btn-replay" onclick="replayChallenge()">
+        Try Again
+      </button>
+    </div>
+  </div>
+
+  <div class="footer-section">
+    <div class="footer-accent-bar"></div>
+    <div class="footer-wordmark">
+      <span class="speak">SPEAK</span>
+      <span class="to">to</span>
+      <span class="lead">LEAD</span>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CELEBRATE SCREEN ========== -->
+<div id="screen-celebrate" class="screen">
+  <div class="celebrate-card">
+    <span class="celebrate-emoji">🏆</span>
+    <h1 class="celebrate-title">You Did It!</h1>
+    <p class="celebrate-text">
+      You've journeyed through five islands and unlocked the frameworks that separate great speakers from everyone else. Your voice is now your instrument. Use it to inspire, to lead, to change the world.
+    </p>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Stars</div>
+        <div class="stat-value" id="celebrateTotalStars">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">XP Earned</div>
+        <div class="stat-value" id="celebrateTotalXP">0</div>
+      </div>
+    </div>
+
+    <button class="certificate-btn" onclick="downloadCertificate()">
+      🎓 Download Your Certificate
+    </button>
+    <button class="restart-btn" onclick="restartGame()">
+      Start Over
+    </button>
+  </div>
+
+  <div class="footer-section">
+    <div class="footer-accent-bar"></div>
+    <div class="footer-wordmark">
+      <span class="speak">SPEAK</span>
+      <span class="to">to</span>
+      <span class="lead">LEAD</span>
+    </div>
+    <div class="footer-principles">
+      Discover. Learn. Lead.<br>
+      <a href="https://speaktolead.com" class="footer-link">speaktolead.com</a>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+
+// ========== ISLAND DATA ==========
+const ISLANDS = [
+  {
+    id: 0,
+    name: "The Anchor",
+    icon: "⚓",
+    subtitle: "Find your opening",
+    challenges: [
+      {
+        title: "Your Opening Sentence",
+        breadcrumb: "Island 1 - The Anchor",
+        fidelIntro: "Every great speech opens with one sentence that stops the room. It announces who you are and why they should listen. That sentence is your anchor. It holds everything that comes after.",
+        principle: {
+          title: "The Three Qualities of an Anchor",
+          items: [
+            "Specific, not vague. Name something real. Show, don't tell.",
+            "Personal, not generic. Let them hear your voice in that sentence.",
+            "Forward-moving. It opens a question or promise they want answered."
+          ]
+        },
+        prompt: "Think of something that changed your mind recently. In 30 seconds, craft one sentence that opens a speech about that moment. It should make someone stop scrolling and listen.",
+        timer: 30,
+        feedback: {
+          3: "Your opening was specific and surprising. You made us want to hear more.",
+          2: "Strong beginning. Next time, make it even more personal - let your voice shine through.",
+          1: "You showed up and crafted something. That's the hardest part. Keep going."
+        }
+      },
+      {
+        title: "Opening from a Story",
+        breadcrumb: "Island 1 - The Anchor",
+        fidelIntro: "The best openings often start with a moment. Not an idea. A moment. A specific instant when something happened that changed how you see the world.",
+        principle: {
+          title: "Story Openings Work Because",
+          items: [
+            "They put people inside an experience, not in front of an idea.",
+            "They make the listener active - they have to pay attention to understand.",
+            "They show you as a human, not a voice speaking at them."
+          ]
+        },
+        prompt: "Open a speech with a 45-second story or image from your life. Make us see what you saw. The speech that follows will explain what it means, but for now - just show us.",
+        timer: 45,
+        feedback: {
+          3: "You put us inside that moment. We could see it. That's mastery.",
+          2: "Good detail work. You made it vivid. Next time, let one moment breathe instead of rushing through several.",
+          1: "You told a story. That courage is what matters. Everything else builds from here."
+        }
+      },
+      {
+        title: "Opening with a Question",
+        breadcrumb: "Island 1 - The Anchor",
+        fidelIntro: "A well-placed question at the start of a speech activates the listening brain. People lean in when you ask something they actually want to know the answer to.",
+        principle: {
+          title: "Questions That Land",
+          items: [
+            "They're genuine. You actually want the answer, not just want them to think about it.",
+            "They're specific enough to be meaningful, open enough to feel important.",
+            "They set up everything that comes after."
+          ]
+        },
+        prompt: "Open a speech with a single question. Not rhetorical - real. A question you genuinely want the room to consider. Then give them 30 seconds to think about what their answer might be.",
+        timer: 40,
+        feedback: {
+          3: "That question made us all stop. It changed the whole room. Perfect.",
+          2: "Good question. Next time, make it even more specific to your audience - something they're actually wrestling with.",
+          1: "You asked something. That's a beginning. You're building the right muscle."
+        }
+      }
+    ]
+  },
+  {
+    id: 1,
+    name: "The Scene",
+    icon: "🎬",
+    subtitle: "Build an image",
+    challenges: [
+      {
+        title: "Paint a Picture",
+        breadcrumb: "Island 2 - The Scene",
+        fidelIntro: "Great speakers make you see. Not hear. See. They use sensory detail - what the light was like, how the air felt, what you could hear - to put the audience inside the moment.",
+        principle: {
+          title: "Sensory Detail Hierarchy",
+          items: [
+            "Vision always first. What did the room look like? The person? The sky?",
+            "Sound second. What could you hear that mattered?",
+            "The smaller senses third. Touch, smell, taste - they're the details people remember forever."
+          ]
+        },
+        prompt: "Describe a place that matters to you in 45 seconds. Use at least three senses. Make us feel like we've been there. Don't explain why it matters yet - just let us see it.",
+        timer: 45,
+        feedback: {
+          3: "You made us walk into that place. We could smell it, hear it, feel it. That's the craft.",
+          2: "Good visual work. You showed us sight well. Next time, add one unexpected sound or texture.",
+          1: "You described something real. You're learning to show instead of tell. Keep building."
+        }
+      },
+      {
+        title: "A Moment of Change",
+        breadcrumb: "Island 2 - The Scene",
+        fidelIntro: "The best stories in speeches are about moments when something shifted. Before and after look different. The audience feels the turn. That's where transformation lives in narrative.",
+        principle: {
+          title: "The Turn",
+          items: [
+            "Show the before state with one specific image.",
+            "The turning point happens - something shifts, someone acts, a realization hits.",
+            "Show the after state - how different the world looks now."
+          ]
+        },
+        prompt: "Tell a 60-second story about a moment when something changed. Show what it was like before, show the turn, show what it was like after. Make the before and after visibly different.",
+        timer: 60,
+        feedback: {
+          3: "We felt that shift with you. You made the before and after unmistakably different. Exceptional.",
+          2: "Strong turn. You showed us the change. Next time, make the before even more vivid so the after lands harder.",
+          1: "You told a story with a turning point. You have the structure now. Keep refining."
+        }
+      },
+      {
+        title: "The Dialogue",
+        breadcrumb: "Island 2 - The Scene",
+        fidelIntro: "When you use actual dialogue in a speech, you bring another voice into the room. It changes the texture of what you're saying. It makes it real in a way summary never can.",
+        principle: {
+          title: "Dialogue in Speeches",
+          items: [
+            "Use the exact words when you can. Real dialogue lands harder than paraphrase.",
+            "Change your voice when you speak their words. Let us hear the difference.",
+            "Dialogue should reveal something - about them, about you, about the moment."
+          ]
+        },
+        prompt: "Recount a conversation from your life in 60 seconds. Use real dialogue. Change your voice for each person. Let us hear the exact words that were spoken.",
+        timer: 60,
+        feedback: {
+          3: "We heard both voices. The dialogue was exact and changed how we understood the whole moment.",
+          2: "Good voice work. You shifted between people. Next time, use the exact words - that's where the power is.",
+          1: "You brought another voice into the room. That's harder than it seems. Keep practicing."
+        }
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: "The Conviction",
+    icon: "💎",
+    subtitle: "Argue with evidence",
+    challenges: [
+      {
+        title: "State and Support",
+        breadcrumb: "Island 3 - The Conviction",
+        fidelIntro: "The strongest speakers do not just tell you what they believe. They show you why they believe it. They give evidence - a fact, an example, an image - that makes the belief undeniable.",
+        principle: {
+          title: "Claim + Evidence = Conviction",
+          items: [
+            "Make a clear claim. One sentence. One idea.",
+            "Give specific evidence. A fact, a story, an example - something you can point to.",
+            "Let the audience connect them. You don't need to explain. Show, and let them see."
+          ]
+        },
+        prompt: "State something you genuinely believe in one sentence. Then, in 45 seconds, give three specific pieces of evidence - facts, examples, stories - that prove it's true.",
+        timer: 45,
+        feedback: {
+          3: "Your claim was clear and your evidence was so specific we couldn't doubt you.",
+          2: "Good structure. You made your point. Next time, make your evidence even more unexpected.",
+          1: "You made a claim and backed it up. That's the foundation of persuasion. Keep building."
+        }
+      },
+      {
+        title: "Handle the Counter",
+        breadcrumb: "Island 3 - The Conviction",
+        fidelIntro: "When you acknowledge what someone might argue against you, you become more believable, not less. You show you've thought it through. You show you're not afraid of the hard question.",
+        principle: {
+          title: "Addressing the Objection",
+          items: [
+            "Name the opposing view. Show you understand it.",
+            "Explain why you still disagree. Don't dismiss - explain.",
+            "Land your point again, stronger, because you've addressed the doubt."
+          ]
+        },
+        prompt: "Make a claim, acknowledge one argument someone might make against you, and explain why you disagree. Do it in 60 seconds. Show you're not avoiding the hard question.",
+        timer: 60,
+        feedback: {
+          3: "You faced the opposition head-on. That made your position unshakeable.",
+          2: "Good acknowledgment. You showed you understood the counter-argument. Strong.",
+          1: "You addressed the hard question. That takes courage. You're doing real persuasion work."
+        }
+      },
+      {
+        title: "The Moral Argument",
+        breadcrumb: "Island 3 - The Conviction",
+        fidelIntro: "The most powerful speeches appeal to something bigger than logic. They appeal to what's right. They connect your argument to a principle the audience already believes in.",
+        principle: {
+          title: "Making It Moral",
+          items: [
+            "Find the principle underneath your claim. Justice, dignity, freedom - what does this connect to?",
+            "Show how your claim upholds that principle.",
+            "Let the audience feel like supporting you is the right thing to do."
+          ]
+        },
+        prompt: "Take something you believe in and connect it to a deeper principle - something about what's right or fair or human. Do it in 50 seconds. Make it about more than just winning the argument.",
+        timer: 50,
+        feedback: {
+          3: "You lifted this beyond logic into the realm of principle. That's where real conviction lives.",
+          2: "You touched something real. You felt the bigger question. Keep deepening that.",
+          1: "You reached for something larger. That impulse is the beginning of real speaking."
+        }
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "The Call",
+    icon: "📢",
+    subtitle: "Inspire action",
+    challenges: [
+      {
+        title: "What Now?",
+        breadcrumb: "Island 4 - The Call",
+        fidelIntro: "The worst speeches end without telling the audience what to do. You've moved them, convinced them, and then - silence. A great closer tells them exactly what you want them to do next.",
+        principle: {
+          title: "The Clear Ask",
+          items: [
+            "What is the one thing you want them to do? Say it.",
+            "Make it specific and achievable. 'Change the world' is not as strong as 'text this number.'",
+            "Tell them why this specific action matters, in 30 seconds or less."
+          ]
+        },
+        prompt: "You've convinced someone of something. Now tell them what to do. Give them one specific, achievable action. In 40 seconds, make them want to do it.",
+        timer: 40,
+        feedback: {
+          3: "That was specific and undeniable. We knew exactly what you wanted and why it mattered.",
+          2: "Good ask. You were clear about what you wanted. Next time, make it even more specific.",
+          1: "You asked for something. That's what a call to action does. You're learning the close."
+        }
+      },
+      {
+        title: "The Vision",
+        breadcrumb: "Island 4 - The Call",
+        fidelIntro: "Sometimes the strongest close is not an instruction but a picture. You show people what becomes possible if they act. You paint the better future and invite them into it.",
+        principle: {
+          title: "Painting the Future",
+          items: [
+            "Paint a scene of what's possible. Make it vivid. Make it real.",
+            "Use sensory detail. What will they see, hear, feel if this vision comes true?",
+            "Connect their action directly to that vision. They don't just imagine it - they make it real."
+          ]
+        },
+        prompt: "Paint a 60-second picture of what becomes possible if your audience acts on what you've said. Show them the future. Make them able to see themselves in it.",
+        timer: 60,
+        feedback: {
+          3: "You made that future so real we could already see ourselves in it.",
+          2: "Good vision work. You showed something possible. Make it more sensory next time.",
+          1: "You showed people a better future. That's what inspiration is. Keep building on this."
+        }
+      },
+      {
+        title: "Why You, Why Now",
+        breadcrumb: "Island 4 - The Call",
+        fidelIntro: "The most motivating close connects three things: why this matters, why you believe in it enough to ask, and why now is the time to act. Not later. Now.",
+        principle: {
+          title: "Creating Urgency and Trust",
+          items: [
+            "Remind them why this matters - return to your big idea.",
+            "Show why you care - why you're the person asking.",
+            "Explain why now - what changes if we wait, what opens if we act today."
+          ]
+        },
+        prompt: "In 60 seconds, close a speech by connecting three things: why it matters, why you believe in it, and why now is the moment. Make them feel the weight and the opportunity.",
+        timer: 60,
+        feedback: {
+          3: "You wove those three elements perfectly. We felt the weight and the moment.",
+          2: "Strong close. You made it personal and urgent. Next time, sharpen the 'why now' moment.",
+          1: "You closed a speech with a call to action. That's the hardest part. You're doing it."
+        }
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "The Presence",
+    icon: "✨",
+    subtitle: "Own the room",
+    challenges: [
+      {
+        title: "The Pause",
+        breadcrumb: "Island 5 - The Presence",
+        fidelIntro: "The most powerful tool a speaker has is not words. It's silence. A deliberate pause after a big idea lets it land. It gives the room permission to feel what you just said.",
+        principle: {
+          title: "How Pauses Work",
+          items: [
+            "A pause after a powerful statement lets it live in the room.",
+            "A pause before a big reveal builds anticipation.",
+            "A pause that lasts 3-5 seconds feels long to you, right to them."
+          ]
+        },
+        prompt: "Say something meaningful in 30 seconds, then pause for 5 full seconds. Don't fill the silence. Let it be. Speak again if you need to, but own the quiet.",
+        timer: 35,
+        feedback: {
+          3: "You held that silence without flinching. That's presence. That's real power.",
+          2: "You paused. That took courage. You held longer than most. Good.",
+          1: "You let silence live in the room. That's advanced speaking. Keep practicing this."
+        }
+      },
+      {
+        title: "Command the Space",
+        breadcrumb: "Island 5 - The Presence",
+        fidelIntro: "Presence isn't about volume or performance. It's about knowing you belong in the space. Your voice, your ideas, your right to be heard - none of it is in question.",
+        principle: {
+          title: "True Presence Means",
+          items: [
+            "You're not asking permission to speak. You're already speaking.",
+            "Your body matches your words. You're not contracted or defensive.",
+            "You make eye contact with people, not away from them."
+          ]
+        },
+        prompt: "Speak on something you genuinely know for 50 seconds. Don't apologize, don't hedge, don't ask permission. You're the expert. Act like it.",
+        timer: 50,
+        feedback: {
+          3: "You commanded that space. There was no doubt in you. That's what presence is.",
+          2: "You spoke with authority. You showed you knew your material. Strong.",
+          1: "You claimed the space. You didn't apologize for being there. Keep that."
+        }
+      },
+      {
+        title: "Your Voice, Your Rhythm",
+        breadcrumb: "Island 5 - The Presence",
+        fidelIntro: "The speakers people never forget have a rhythm all their own. Short sentences. Long ones. Questions. Statements. They don't sound like anyone else. They sound like themselves.",
+        principle: {
+          title: "Finding Your Rhythm",
+          items: [
+            "Vary your sentence length deliberately. Short. Long. Short.",
+            "Match your pacing to what you're saying - slow for weight, fast for energy.",
+            "Use your natural voice, not the voice you think a 'speaker' uses."
+          ]
+        },
+        prompt: "Speak for 60 seconds without a script. Use your natural rhythm. Vary your sentence length. Let us hear you, not a performance of you.",
+        timer: 60,
+        feedback: {
+          3: "That was entirely you. We heard your voice, your rhythm, your presence.",
+          2: "You let your natural voice come through. That's the foundation of great speaking.",
+          1: "You spoke as yourself. That's harder than it sounds. You're building something real."
+        }
+      }
+    ]
+  }
+];
+
+const AFFIRMATIONS = [
+  "You showed up. That took courage.",
+  "You said something real.",
+  "You spoke as yourself. That's rare.",
+  "You didn't apologize for being heard.",
+  "You let silence live. You owned the space.",
+  "You moved people.",
+  "You made them see what you saw.",
+  "You spoke with conviction.",
+  "Your voice matters.",
+  "You're becoming the speaker you're meant to be."
+];
+
+// ========== STATE ==========
+let state = {
+  playerName: '',
+  playerAge: null,
+  xp: 0,
+  totalStars: 0,
+  currentIslandId: 0,
+  currentChallengeIdx: 0,
+  islandProgress: {},
+  challengeStarted: false,
+  challengeStars: 3,
+  recordingTime: 0,
+  isRecording: false,
+  recognitionActive: false
+};
+
+// ========== SPEECH RECOGNITION ==========
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let transcript = '';
+
+if(SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    state.recognitionActive = true;
+  };
+
+  recognition.onresult = (event) => {
+    let interimTranscript = '';
+    let finalTranscript = '';
+    
+    for(let i = event.resultIndex; i < event.results.length; i++) {
+      const transcriptSegment = event.results[i][0].transcript;
+      
+      if(event.results[i].isFinal) {
+        finalTranscript += transcriptSegment + ' ';
+      } else {
+        interimTranscript += transcriptSegment;
+      }
+    }
+    
+    transcript = finalTranscript + interimTranscript;
+    const transcriptEl = document.getElementById('transcriptText');
+    if(transcriptEl) {
+      transcriptEl.textContent = transcript || 'Listening...';
+    }
+  };
+
+  recognition.onerror = (event) => {
+    console.log('Speech recognition error:', event.error);
+  };
+
+  recognition.onend = () => {
+    state.recognitionActive = false;
+  };
+}
+
+// ========== INIT ==========
+function setAge(age) {
+  state.playerAge = age;
+  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+
+function startGame() {
+  const name = document.getElementById('playerNameInput').value.trim();
+  if(!name){
+    showFloatMsg('Please enter your name');
+    return;
+  }
+  if(!state.playerAge){
+    showFloatMsg('Please select your age');
+    return;
+  }
+  state.playerName = name;
+  saveState();
+  buildMap();
+  updateMapHeader();
+  showScreen('map');
+}
+
+function saveState() {
+  localStorage.setItem('voiceIslandState', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('voiceIslandState');
+  if(saved) Object.assign(state, JSON.parse(saved));
+}
+
+function buildMap() {
+  const track = document.getElementById('islandsTrack');
+  track.innerHTML = ISLANDS.map((island, idx) => {
+    const progress = state.islandProgress[island.id];
+    const stars = progress?.stars || 0;
+    const isLocked = idx > 0 && !state.islandProgress[ISLANDS[idx-1].id]?.completed;
+    
+    return `
+      <div class="island-node${isLocked ? ' locked' : ''}" onclick="${isLocked ? '' : `startIsland(${island.id})`}">
+        <div class="island-card">
+          <div class="island-icon">${island.icon}</div>
+          <div class="island-name">${island.name}</div>
+          <div class="island-subtitle">${island.subtitle}</div>
+          <div class="island-stars">
+            ${[1,2,3].map(i => `<span class="star${i <= stars ? ' earned' : ''}">⭐</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      ${idx < ISLANDS.length - 1 ? '<div class="connector-line"></div>' : ''}
+    `;
+  }).join('');
+}
+
+function updateMapHeader() {
+  document.getElementById('playerNameDisplay').textContent = state.playerName;
+  const level = Math.floor(state.xp / 100) + 1;
+  document.getElementById('playerLevelDisplay').textContent = `Level ${level}`;
+  const nextLevelXp = (level * 100);
+  const progress = (state.xp % 100) / 100 * 100;
+  document.getElementById('xpFill').style.width = progress + '%';
+  document.getElementById('starsDisplay').textContent = `⭐ ${state.totalStars}`;
+}
+
+function startIsland(id) {
+  state.currentIslandId = id;
+  state.currentChallengeIdx = 0;
+  renderChallenge();
+}
+
+function renderChallenge() {
+  const island = ISLANDS[state.currentIslandId];
+  const challenge = island.challenges[state.currentChallengeIdx];
+  const challengeNum = state.currentChallengeIdx + 1;
+
+  document.getElementById('challengeBreadcrumb').textContent = `${island.name} • Challenge ${challengeNum}`;
+  document.getElementById('challengeTitle').textContent = challenge.title;
+
+  document.getElementById('fidelText').textContent = challenge.fidelIntro;
+
+  const list = document.getElementById('principleList');
+  list.innerHTML = challenge.principle.items.map(item => `<li>${item}</li>`).join('');
+  document.getElementById('principleTitle').textContent = challenge.principle.title;
+
+  document.getElementById('promptText').textContent = challenge.prompt;
+
+  // Reset mic interface
+  state.challengeStarted = false;
+  state.challengeStars = 3;
+  state.recordingTime = 0;
+  state.isRecording = false;
+  transcript = '';
+  
+  const micBtn = document.getElementById('micButton');
+  const status = document.getElementById('micStatus');
+  const doneBtn = document.getElementById('micDone');
+  const timerDisplay = document.getElementById('recordingTimer');
+  const transcriptEl = document.getElementById('transcriptText');
+  const continuePrompt = document.getElementById('continuePrompt');
+  
+  micBtn.classList.remove('recording');
+  micBtn.classList.add('idle');
+  status.textContent = 'Press to record';
+  doneBtn.disabled = true;
+  doneBtn.style.display = 'block';
+  timerDisplay.textContent = '0s';
+  transcriptEl.textContent = 'Recording will appear here...';
+  continuePrompt.classList.remove('show');
+  
+  // Remove any Next Challenge button from previous challenge
+  const nextBtn = document.querySelector('.btn-next-challenge');
+  if(nextBtn) nextBtn.remove();
+  
+  // Stop and clean up recognition
+  if(recognition) {
+    try {
+      recognition.abort();
+    } catch(e) {}
+    state.recognitionActive = false;
+  }
+
+  showScreen('challenge');
+  
+  // Scroll to top to see challenge content
+  window.scrollTo(0, 0);
+}
+
+// ========== MIC RECORDING ==========
+function toggleMic() {
+  if(!state.isRecording) {
+    startRecording();
+  } else {
+    stopRecording();
+  }
+}
+
+function startRecording() {
+  state.isRecording = true;
+  state.recordingTime = 0;
+  transcript = '';
+  
+  const micBtn = document.getElementById('micButton');
+  const status = document.getElementById('micStatus');
+  const doneBtn = document.getElementById('micDone');
+  
+  micBtn.classList.remove('idle');
+  micBtn.classList.add('recording');
+  status.textContent = 'Recording...';
+  doneBtn.disabled = true;
+  
+  // Get dynamic time limits based on challenge duration
+  const island = ISLANDS[state.currentIslandId];
+  const challenge = island.challenges[state.currentChallengeIdx];
+  const challengeMax = challenge.timer;
+  const minTime = Math.max(20, challengeMax - 10); // min = duration - 10s, minimum 20s
+  const maxTime = challengeMax;
+  
+  // Recreate recognition to ensure it works fresh
+  if(SpeechRecognition) {
+    if(recognition) {
+      try {
+        recognition.abort();
+      } catch(e) {}
+    }
+    
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+    
+    recognition.onstart = () => {
+      state.recognitionActive = true;
+      console.log('Recognition started');
+    };
+    
+    recognition.onresult = (event) => {
+      let interimTranscript = '';
+      let finalTranscript = '';
+      
+      for(let i = event.resultIndex; i < event.results.length; i++) {
+        const transcriptSegment = event.results[i][0].transcript;
+        
+        if(event.results[i].isFinal) {
+          finalTranscript += transcriptSegment + ' ';
+        } else {
+          interimTranscript += transcriptSegment;
+        }
+      }
+      
+      transcript = finalTranscript + interimTranscript;
+      const transcriptEl = document.getElementById('transcriptText');
+      if(transcriptEl) {
+        transcriptEl.textContent = transcript || 'Listening...';
+      }
+    };
+    
+    recognition.onerror = (event) => {
+      console.log('Speech recognition error:', event.error);
+      status.textContent = 'Mic error - check permissions';
+      
+      // If not-allowed error, show helpful message
+      if(event.error === 'not-allowed') {
+        status.textContent = 'Mic access denied - enable in settings';
+      }
+    };
+    
+    recognition.onend = () => {
+      state.recognitionActive = false;
+      console.log('Recognition ended');
+    };
+    
+    try {
+      recognition.start();
+    } catch(e) {
+      console.log('Error starting recognition:', e);
+      status.textContent = 'Mic error - try again';
+    }
+  }
+  
+  document.getElementById('transcriptText').textContent = 'Listening...';
+  document.getElementById('requiredTime').textContent = minTime;
+  
+  const recordingInterval = setInterval(() => {
+    state.recordingTime++;
+    document.getElementById('recordingTimer').textContent = state.recordingTime + 's';
+    
+    const prompt = document.getElementById('continuePrompt');
+    if(state.recordingTime < minTime) {
+      prompt.classList.add('show');
+      document.getElementById('promptTimer').textContent = state.recordingTime;
+      doneBtn.disabled = true;
+    } else {
+      prompt.classList.remove('show');
+      doneBtn.disabled = false;
+    }
+    
+    // Auto-stop and complete at max time
+    if(state.recordingTime >= maxTime) {
+      clearInterval(recordingInterval);
+      stopRecording();
+      completeChallenge();
+    }
+  }, 1000);
+  
+  state.timerInterval = recordingInterval;
+}
+
+function stopRecording() {
+  state.isRecording = false;
+  clearInterval(state.timerInterval);
+  
+  if(recognition && state.recognitionActive) {
+    recognition.abort();
+    state.recognitionActive = false;
+  }
+  
+  const micBtn = document.getElementById('micButton');
+  const status = document.getElementById('micStatus');
+  
+  micBtn.classList.remove('recording');
+  micBtn.classList.add('idle');
+  status.textContent = 'Recording stopped';
+}
+
+function stopAndComplete() {
+  const island = ISLANDS[state.currentIslandId];
+  const challenge = island.challenges[state.currentChallengeIdx];
+  const challengeMax = challenge.timer;
+  const minTime = Math.max(20, challengeMax - 10);
+  
+  if(state.recordingTime < minTime) {
+    showFloatMsg(`Keep going! You need ${minTime}s`);
+    return;
+  }
+  
+  stopRecording();
+  completeChallenge();
+}
+
+function completeChallenge(auto = false) {
+  clearInterval(state.timerInterval);
+  if(recognition && state.recognitionActive) {
+    recognition.stop();
+  }
+  
+  const island = ISLANDS[state.currentIslandId];
+  const challenge = island.challenges[state.currentChallengeIdx];
+  const isLast = state.currentChallengeIdx >= island.challenges.length - 1;
+
+  showFloatMsg("🌟 Excellent work!");
+  
+  // Replace Done button with Next Challenge button
+  const micSection = document.querySelector('.mic-section');
+  if(micSection) {
+    const doneBtn = document.getElementById('micDone');
+    if(doneBtn) {
+      doneBtn.style.display = 'none';
+    }
+    
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn-done btn-next-challenge';
+    nextBtn.textContent = isLast ? '🏆 Finish Island' : '➜ Next Challenge';
+    nextBtn.onclick = () => {
+      if(isLast) {
+        finishIsland(challenge);
+      } else {
+        state.currentChallengeIdx++;
+        renderChallenge();
+      }
+    };
+    
+    const skipBtn = micSection.querySelector('.btn-skip');
+    if(skipBtn) {
+      skipBtn.parentNode.insertBefore(nextBtn, skipBtn);
+    } else {
+      micSection.appendChild(nextBtn);
+    }
+  }
+}
+
+function skipChallenge() {
+  state.challengeStars = Math.max(state.challengeStars - 1, 1);
+  const island = ISLANDS[state.currentIslandId];
+  const isLast = state.currentChallengeIdx >= island.challenges.length - 1;
+  
+  if(state.isRecording) {
+    stopRecording();
+  }
+  clearInterval(state.timerInterval);
+  if(recognition && state.recognitionActive) {
+    recognition.stop();
+  }
+
+  if(!isLast) {
+    state.currentChallengeIdx++;
+    renderChallenge();
+  } else {
+    finishIsland(island.challenges[state.currentChallengeIdx]);
+  }
+}
+
+function finishIsland(challenge) {
+  clearTimer();
+  const island = ISLANDS[state.currentIslandId];
+  const stars = state.challengeStars;
+  const xpEarned = stars * 25 + 25;
+
+  const prev = state.islandProgress[island.id] || {completed: false, stars: 0};
+  state.islandProgress[island.id] = {
+    completed: true,
+    stars: Math.max(prev.stars || 0, stars)
+  };
+
+  state.xp += xpEarned;
+  state.totalStars = Object.values(state.islandProgress).reduce((a, p) => a + (p.stars || 0), 0);
+  saveState();
+
+  showResult(island, challenge, stars, xpEarned);
+}
+
+function showResult(island, challenge, stars, xp) {
+  const msgs = {
+    3: ["🏆 PERFECT!", "You nailed every single moment."],
+    2: ["⭐ GREAT JOB!", "You showed real courage up there."],
+    1: ["💪 WELL DONE!", "You showed up and spoke. That matters."]
+  };
+  const [title, msg] = msgs[stars] || msgs[1];
+
+  document.getElementById('resultEmoji').textContent = stars === 3 ? '🏆' : stars === 2 ? '⭐' : '💪';
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMessage').textContent = `${msg} You completed the ${challenge.title} challenge!`;
+
+  const starsEl = document.getElementById('starsEarned');
+  starsEl.innerHTML = [1, 2, 3].map((n, i) => `
+    <span class="star-big${n <= stars ? ' lit' : ''}" style="animation-delay:${0.2 + i * 0.2}s">
+      ${n <= stars ? '⭐' : '☆'}
+    </span>
+  `).join('');
+
+  document.getElementById('xpGained').textContent = `+${xp} XP earned! Total: ${state.xp} XP`;
+
+  const affirmation = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
+  document.getElementById('affirmationText').textContent = `"${affirmation}"`;
+
+  const feedbackTexts = challenge.feedback;
+  const feedbackMsg = feedbackTexts[stars] || feedbackTexts[1];
+  document.getElementById('feedbackText').textContent = feedbackMsg;
+
+  const nextId = state.currentIslandId + 1;
+  const btn = document.getElementById('nextChallengeBtn');
+  if(nextId < ISLANDS.length) {
+    const nextIsland = ISLANDS[nextId];
+    btn.textContent = `Next: ${nextIsland.name} ➜`;
+    btn.onclick = () => {
+      state.currentIslandId = nextId;
+      state.currentChallengeIdx = 0;
+      renderChallenge();
+    };
+  } else {
+    btn.textContent = '🏆 See Final Certificate';
+    btn.onclick = showCelebrate;
+  }
+
+  showScreen('result');
+  if(stars === 3) launchConfetti();
+}
+
+function nextChallenge() {
+  const island = ISLANDS[state.currentIslandId];
+  const nextId = state.currentIslandId + 1;
+  if(nextId >= ISLANDS.length) {
+    showCelebrate();
+  } else {
+    state.currentIslandId = nextId;
+    state.currentChallengeIdx = 0;
+    renderChallenge();
+  }
+}
+
+function replayChallenge() {
+  renderChallenge();
+}
+
+function showCelebrate() {
+  document.getElementById('celebrateTotalStars').textContent = state.totalStars;
+  document.getElementById('celebrateTotalXP').textContent = state.xp;
+  showScreen('celebrate');
+  launchConfetti();
+}
+
+function downloadCertificate() {
+  const certificateSvg = `
+    <svg width="1000" height="700" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#FAF6EE;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#F0E8D8;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      
+      <rect width="1000" height="700" fill="url(#bgGrad)"/>
+      
+      <rect x="40" y="40" width="920" height="620" fill="none" stroke="#800000" stroke-width="3"/>
+      <rect x="50" y="50" width="900" height="600" fill="none" stroke="#C9A84C" stroke-width="1"/>
+      
+      <text x="500" y="120" font-family="Playfair Display, serif" font-size="48" font-weight="bold" text-anchor="middle" fill="#800000">
+        Certificate of Achievement
+      </text>
+      
+      <line x1="150" y1="160" x2="850" y2="160" stroke="#C9A84C" stroke-width="2"/>
+      
+      <text x="500" y="220" font-family="Open Sans, sans-serif" font-size="24" text-anchor="middle" fill="#1B2F5E">
+        This certifies that
+      </text>
+      
+      <text x="500" y="280" font-family="Playfair Display, serif" font-size="42" font-weight="bold" text-anchor="middle" fill="#800000">
+        ${state.playerName}
+      </text>
+      
+      <text x="500" y="340" font-family="Open Sans, sans-serif" font-size="18" text-anchor="middle" fill="#1B2F5E">
+        Has successfully completed Voice Island and unlocked the frameworks
+      </text>
+      
+      <text x="500" y="370" font-family="Open Sans, sans-serif" font-size="18" text-anchor="middle" fill="#1B2F5E">
+        that separate great speakers from everyone else.
+      </text>
+      
+      <text x="500" y="420" font-family="Open Sans, sans-serif" font-size="18" text-anchor="middle" fill="#C9A84C" font-weight="bold">
+        Islands Completed: 5 | Stars Earned: ${state.totalStars} | XP: ${state.xp}
+      </text>
+      
+      <line x1="150" y1="480" x2="850" y2="480" stroke="#C9A84C" stroke-width="2"/>
+      
+      <text x="500" y="550" font-family="Playfair Display, serif" font-size="20" text-anchor="middle" fill="#800000" font-weight="bold">
+        SPEAK to LEAD
+      </text>
+      
+      <text x="500" y="590" font-family="Open Sans, sans-serif" font-size="14" text-anchor="middle" fill="#1B2F5E">
+        Your voice is your instrument. Use it to inspire, influence, and lead.
+      </text>
+    </svg>
+  `;
+
+  const blob = new Blob([certificateSvg], {type: 'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Voice_Island_Certificate_${state.playerName}.svg`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restartGame() {
+  state = {
+    playerName: '',
+    playerAge: null,
+    xp: 0,
+    totalStars: 0,
+    currentIslandId: 0,
+    currentChallengeIdx: 0,
+    islandProgress: {},
+    challengeStarted: false,
+    challengeStars: 3,
+    timerInterval: null,
+    timerSeconds: 0
+  };
+  localStorage.removeItem('voiceIslandState');
+  showScreen('welcome');
+  document.getElementById('playerNameInput').value = '';
+  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('selected'));
+}
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#800000', '#C9A84C', '#1B2F5E', '#00b4d8', '#52b788'];
+  
+  for(let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.5,
+      w: 8 + Math.random() * 12,
+      h: 8 + Math.random() * 12,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 8,
+      vy: 2 + Math.random() * 4,
+      vx: (Math.random() - 0.5) * 3,
+      opacity: 1
+    });
+  }
+
+  let frame;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    pieces.forEach(p => {
+      p.y += p.vy;
+      p.x += p.vx;
+      p.rot += p.rotSpeed;
+      if(p.y > canvas.height * 0.7) p.opacity -= 0.02;
+      if(p.opacity > 0) alive = true;
+      
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.opacity);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    if(alive) frame = requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+  setTimeout(() => {
+    cancelAnimationFrame(frame);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, 5000);
+}
+
+function showFloatMsg(text) {
+  const el = document.createElement('div');
+  el.className = 'float-msg';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+}
+
+// Init
+loadState();
+if(state.playerName) {
+  buildMap();
+  updateMapHeader();
+  showScreen('map');
+}
+
+document.getElementById('playerNameInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') startGame();
+});
+
+</script>
+
+</body>
+</html>
